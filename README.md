@@ -3,7 +3,8 @@
 
 **Author:** Flaviu Pop  
 **Tools:** Python (Pandas, NumPy) · Tableau · PowerPoint  
-**Institution:** Johan Cruyff Institute — Data Analytics in Sport (November 2025)  
+**Institution:** Johan Cruyff Institute 
+**Course:** Data Analytics in Sport (November 2025)  
 **Data:** GPS match data — Team A vs Team B (Switzerland, 31-10-2018)
 
 ---
@@ -21,14 +22,14 @@ comparing measured values against published benchmarks for professional outfield
 
 ## Key Findings
 
-| KPI | Player X | Benchmark | Status |
-|---|---|---|---|
+| KPI | Player X | Benchmark         | Status |
+|---|---|-------------------|---|
 | Distance | 9.24 km | 11.00 km / 90 min | ⚠️ Below benchmark |
-| High Intensity Distance | 0.00 km | 1.00 km / 90 min | 🔴 Critical |
-| Average Speed | 5.0 km/h | 8–12 km/h | 🔴 Critical |
-| Sprints (>25 km/h) | 2 | ~20 / 90 min | 🔴 Critical |
-| Accelerations >3 m/s² | 35 | ~40 / 90 min | ⚠️ Below benchmark |
-| Decelerations >3 m/s² | 92 | ~50 / 90 min | ⚠️ Atypical |
+| High Intensity Distance | 0.00 km | 1.00 km / 90 min  | 🔴 Critical |
+| Average Speed | 5.0 km/h | 8 km/h            | 🔴 Critical |
+| Sprints (>25 km/h) | 2 | ~20 / 90 min      | 🔴 Critical |
+| Accelerations >3 m/s² | 35 | ~40 / 90 min      | ⚠️ Below benchmark |
+| Decelerations >3 m/s² | 92 | ~50 / 90 min      | ⚠️ Atypical |
 | HR Average | 118 bpm | Context-dependent | ⚠️ Abnormal pattern |
 
 **Overall conclusion:** Multiple critical indicators suggest the player was almost
@@ -54,7 +55,7 @@ gps-player-kpi-analysis/
 │
 ├── presentation/
 │   ├── GPS_Player_Analysis.pdf        ← Final analysis report (PDF)
-│   └── GPS_Player_Analysis.pptx      ← Original PowerPoint presentation
+│   └── GPS_Player_Analysis.pptx       ← Original PowerPoint presentation
 │
 └── tableau/
     └── README_tableau.md              ← Tableau Public dashboard link & notes
@@ -65,27 +66,30 @@ gps-player-kpi-analysis/
 ## Data Description
 
 ### Raw Data (`gps_02.csv`)
-| Column | Description |
-|---|---|
-| `time[ISO-UTC]` | Timestamp in ISO format (recorded every 0.1 seconds) |
-| `speed[km/h]` | Player speed in km/h |
-| `lat` | GPS latitude coordinate |
-| `lon` | GPS longitude coordinate |
-| `hr[bpm]` | Heart rate in beats per minute |
+
+| Column           | Description                                          |
+|------------------|------------------------------------------------------|
+| `time[ISO-UTC]`  | Timestamp in ISO format (recorded every 0.1 seconds) |
+| `xPos[m]`        | Horizontal coordinate on the pitch in meters         |
+| `yPos[m]`        | Vertical coordinate on the pitch in meters           |
+| `Latitude[deg]`  | GPS latitude coordinate                              |
+| `Longitude[deg]` | GPS longitude coordinate                             |
+| `speed[km/h]`    | Player speed in km/h                                 |
+| `hr[bpm]`        | Heart rate in beats per minute                       |
 
 ### Processed Data (`gps_02_acc_speeds_no.csv`)
 All original columns plus:
 
-| Column | Type | Description |
-|---|---|---|
-| `Formatted_DateTime` | datetime | Parsed and sorted timestamp |
-| `Speed_mps` | float | Speed converted to m/s |
-| `Acceleration_m_s2` | float | Instantaneous acceleration in m/s² |
-| `speeds` | int (0/1) | Sprint flag: 1 when speed crosses >25 km/h threshold |
-| `acc3` | int (0/1) | Peak acceleration flag: local maximum ≥ 3 m/s² |
-| `acc4` | int (0/1) | Peak acceleration flag: local maximum ≥ 4 m/s² |
-| `dec3` | int (0/1) | Peak deceleration flag: local minimum ≤ -3 m/s² |
-| `dec4` | int (0/1) | Peak deceleration flag: local minimum ≤ -4 m/s² |
+| Column               | Type | Description                                           |
+|----------------------|---|-------------------------------------------------------|
+| `Formatted_DateTime` | datetime | Parsed and sorted timestamp                           |
+| `Speed_mps` | float | Speed converted to m/s                                |
+| `Acceleration_m_s2` | float | Instantaneous acceleration in m/s²                    |
+| `speeds`             | int (0/1) | Sprint flag: 1 when speed crosses ≥ 25 km/h threshold |
+| `acc3`               | int (0/1) | Peak acceleration flag: local maximum ≥ 3 m/s²        |
+| `acc4`               | int (0/1) | Peak acceleration flag: local maximum ≥ 4 m/s²        |
+| `dec3`               | int (0/1) | Peak deceleration flag: local minimum ≤ -3 m/s²       |
+| `dec4`               | int (0/1) | Peak deceleration flag: local minimum ≤ -4 m/s²       |
 
 ---
 
@@ -106,8 +110,8 @@ All original columns plus:
 ### 3. Visualization & Analysis (Tableau)
 - HR zones distribution and time-series correlation with distance and intensity metrics
 - Speed zone distribution and per-half comparison
-- Pitch coverage maps using GPS latitude/longitude coordinates
 - First-half vs second-half KPI comparison across all metrics
+- Pitch coverage maps using GPS latitude/longitude coordinates
 
 ### 4. Benchmark Comparison
 Reference values sourced from published sports science literature:
@@ -131,14 +135,15 @@ Reference values sourced from published sports science literature:
 
 ```bash
 # Install dependencies
-pip install pandas numpy
+pip install -r requierements.txt
 
-# Place gps_02.csv in the same directory as the script
-cd src
+# Run python script for feature engineering
 python feature_engineering.py
 ```
 
-Output: `gps_02_acc_speeds_no.csv` saved in the working directory.
+Input: `./data/gps_02.csv`.
+
+Output: `./data/gps_02_acc_speeds_no.csv`.
 
 ---
 

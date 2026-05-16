@@ -3,9 +3,9 @@
 
 **Author:** Flaviu Pop  
 **Tools:** Python (Pandas, NumPy) · Tableau · PowerPoint  
-**Institution:** Johan Cruyff Institute 
+**Institution:** Johan Cruyff Institute  
 **Course:** Data Analytics in Sport (November 2025)  
-**Data:** GPS match data — Team A vs Team B (Switzerland, 31-10-2018)
+**Data:** GPS football match data — Team A vs Team B (Switzerland, 31-10-2018)
 
 ---
 
@@ -58,6 +58,7 @@ gps-player-kpi-analysis/
 │   └── GPS_Player_Analysis.pptx       ← Original PowerPoint presentation
 │
 └── tableau/
+    ├── GPS_KPIs Player_Analysis.twbx  ← Packaged workbook — includes dashboard and data
     └── README_tableau.md              ← Tableau Public dashboard link & notes
 ```
 
@@ -104,7 +105,7 @@ All original columns plus:
 - **Acceleration:** `Δspeed / Δtime` using consecutive row differences
 - **Sprint flags:** Binary flag triggered when speed crosses the 25 km/h threshold
 - **Acceleration/Deceleration flags:** Local peak detection — flagged when the value
-  exceeds the threshold AND is a local maximum/minimum (higher than adjacent values)
+  exceeds the threshold AND is a local maximum/minimum (higher/lower than adjacent values), respectively.
 - Handled edge cases: infinite values replaced with NaN, then filled with 0
 
 ### 3. Visualization & Analysis (Tableau)
@@ -134,8 +135,18 @@ Reference values sourced from published sports science literature:
 ## How to Run the Python Script
 
 ```bash
+# Clone the repository
+git clone https://github.com/Flaviu-Pop/gps-player-kpi-analysis.git
+cd gps-player-kpi-analysis
+
+# Create and activate a virtual environment (optional but recommended)
+python -m venv venv
+source venv/bin/activate        # Mac/Linux
+venv\Scripts\activate           # Windows
+
+
 # Install dependencies
-pip install -r requierements.txt
+pip install -r requirements.txt
 
 # Run python script for feature engineering
 python feature_engineering.py
@@ -149,16 +160,22 @@ Output: `./data/gps_02_acc_speeds_no.csv`.
 
 ## Tableau Dashboard
 
-Interactive version of the analysis available on Tableau Public:  
-🔗 *[Link to be added after Tableau Public upload]*
+The packaged Tableau workbook (`.twbx`) is included in the repository
+for anyone who wants to explore the full dashboard locally:
+
+| File                                    | Description |
+|-----------------------------------------|---|
+| `tableau/GPS_KPIs Player_Analysis.twbx` | Packaged workbook — includes dashboard and data |
+
+> Requires **Tableau Desktop** or the free **Tableau Public** desktop app to open.
 
 ---
 
 ## About the Author
 
-Flaviu Pop is a Data Scientist and Football Analyst with a PhD in Mathematics
-and 14 years of academic experience at Babeș-Bolyai University, currently
-completing a Professional Diploma in Football Tactical Analysis at the
+Flaviu Pop is a Data Scientist/Machine Learning Engineer and Football Analyst with a PhD in Mathematics
+and over 15 years of academic experience at Babeș-Bolyai University. He completed the Data Analytics in Sport course from 
+Johan Cruyff Institute and is currently completing a Professional Diploma in Football Tactical Analysis at the
 Barça Innovation Hub.
 
 - 🔗 GitHub: [github.com/Flaviu-Pop](https://github.com/Flaviu-Pop)

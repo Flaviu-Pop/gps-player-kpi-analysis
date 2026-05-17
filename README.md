@@ -26,8 +26,8 @@ comparing measured values against published benchmarks for professional outfield
 |---|---|-------------------|---|
 | Distance | 9.24 km | 11.00 km / 90 min | ⚠️ Below benchmark |
 | High Intensity Distance | 0.00 km | 1.00 km / 90 min  | 🔴 Critical |
-| Average Speed | 5.0 km/h | 8 km/h            | 🔴 Critical |
-| Sprints (>25 km/h) | 2 | ~20 / 90 min      | 🔴 Critical |
+| Average Speed | 5.0 km/h | 7.0 km/h          | 🔴 Critical |
+| Sprints (≥25 km/h) | 2 | ~20 / 90 min      | 🔴 Critical |
 | Accelerations >3 m/s² | 35 | ~40 / 90 min      | ⚠️ Below benchmark |
 | Decelerations >3 m/s² | 92 | ~50 / 90 min      | ⚠️ Atypical |
 | HR Average | 118 bpm | Context-dependent | ⚠️ Abnormal pattern |
@@ -47,8 +47,8 @@ gps-player-kpi-analysis/
 ├── README.md                          ← This file
 │
 ├── data/
-│   ├── gps_02.csv                     ← Raw GPS data (59,332 rows × 0.1s intervals)
-│   └── gps_02_acc_speeds_no.csv       ← Processed data with engineered features
+│   ├── gps_raw.csv                    ← Raw GPS data (59,332 rows × 0.1s intervals)
+│   └── gps_processed.csv              ← Processed data with engineered features
 │
 ├── src/
 │   └── feature_engineering.py         ← Python script: feature computation
@@ -58,7 +58,7 @@ gps-player-kpi-analysis/
 │   └── GPS_Player_Analysis.pptx       ← Original PowerPoint presentation
 │
 └── tableau/
-    ├── GPS_KPIs Player_Analysis.twbx  ← Packaged workbook — includes dashboard and data
+    ├── GPS_Player_Analysis.twbx       ← Packaged workbook — includes dashboard and data
     └── README_tableau.md              ← Tableau Public dashboard link & notes
 ```
 
@@ -66,7 +66,7 @@ gps-player-kpi-analysis/
 
 ## Data Description
 
-### Raw Data (`gps_02.csv`)
+### Raw Data (`gps_raw.csv`)
 
 | Column           | Description                                          |
 |------------------|------------------------------------------------------|
@@ -78,19 +78,19 @@ gps-player-kpi-analysis/
 | `speed[km/h]`    | Player speed in km/h                                 |
 | `hr[bpm]`        | Heart rate in beats per minute                       |
 
-### Processed Data (`gps_02_acc_speeds_no.csv`)
+### Processed Data (`gps_processed.csv`)
 All original columns plus:
 
 | Column               | Type | Description                                           |
 |----------------------|---|-------------------------------------------------------|
 | `Formatted_DateTime` | datetime | Parsed and sorted timestamp                           |
-| `Speed_mps` | float | Speed converted to m/s                                |
-| `Acceleration_m_s2` | float | Instantaneous acceleration in m/s²                    |
-| `speeds`             | int (0/1) | Sprint flag: 1 when speed crosses ≥ 25 km/h threshold |
-| `acc3`               | int (0/1) | Peak acceleration flag: local maximum ≥ 3 m/s²        |
-| `acc4`               | int (0/1) | Peak acceleration flag: local maximum ≥ 4 m/s²        |
-| `dec3`               | int (0/1) | Peak deceleration flag: local minimum ≤ -3 m/s²       |
-| `dec4`               | int (0/1) | Peak deceleration flag: local minimum ≤ -4 m/s²       |
+| `speed_m_s`          | float | Speed converted to m/s                                |
+| `acceleration_m_s2`  | float | Instantaneous acceleration in m/s²                    |
+| `speed_flag`         | int (0/1) | Sprint flag: 1 when speed crosses ≥ 25 km/h threshold |
+| `acc_flag_3`         | int (0/1) | Peak acceleration flag: local maximum ≥ 3 m/s²        |
+| `acc_flag_4`         | int (0/1) | Peak acceleration flag: local maximum ≥ 4 m/s²        |
+| `dec_flag_3`         | int (0/1) | Peak deceleration flag: local minimum ≤ -3 m/s²       |
+| `dec_flag_4`         | int (0/1) | Peak deceleration flag: local minimum ≤ -4 m/s²       |
 
 ---
 
@@ -98,12 +98,12 @@ All original columns plus:
 
 ### 1. Data Preparation (Python)
 - Parsed ISO timestamp → `Formatted_DateTime`
-- Computed time differences between consecutive rows (0.1s intervals)
-- Converted speed from km/h to m/s
+- Computed time differences between consecutive rows (0.1s intervals) → `time_delta_s`
+- Converted speed from km/h to m/s → `speed_m_s`
 
 ### 2. Feature Engineering (Python)
-- **Acceleration:** `Δspeed / Δtime` using consecutive row differences
-- **Sprint flags:** Binary flag triggered when speed crosses the 25 km/h threshold
+- **Acceleration:** `Δspeed / Δtime` using consecutive row differences → `acceleration_m_s2`
+- **Sprint flags:** Binary flag triggered when speed crosses the 25 km/h threshold → `speed_flag`
 - **Acceleration/Deceleration flags:** Local peak detection — flagged when the value
   exceeds the threshold AND is a local maximum/minimum (higher/lower than adjacent values), respectively.
 - Handled edge cases: infinite values replaced with NaN, then filled with 0
@@ -117,10 +117,10 @@ All original columns plus:
 ### 4. Benchmark Comparison
 Reference values sourced from published sports science literature:
 - Distance: 11.00 km per 90 minutes
-- High Intensity Distance (>30 km/h): 1.00 km per 90 minutes
-- Sprints (>25 km/h): ~20 per 90 minutes
-- Accelerations >3 m/s²: ~40 per 90 minutes
-- Decelerations >3 m/s²: ~50 per 90 minutes
+- High Intensity Distance (≥30 km/h): 1.00 km per 90 minutes
+- Sprints (≥25 km/h): ~20 per 90 minutes
+- Accelerations ≥3 m/s²: ~40 per 90 minutes
+- Decelerations ≥3 m/s²: ~50 per 90 minutes
 
 ---
 
@@ -152,9 +152,9 @@ pip install -r requirements.txt
 python feature_engineering.py
 ```
 
-Input: `./data/gps_02.csv`.
+Input: `./data/gps_raw.csv`
 
-Output: `./data/gps_02_acc_speeds_no.csv`.
+Output: `./data/gps_processed.csv`
 
 ---
 
@@ -163,9 +163,9 @@ Output: `./data/gps_02_acc_speeds_no.csv`.
 The packaged Tableau workbook (`.twbx`) is included in the repository
 for anyone who wants to explore the full dashboard locally:
 
-| File                                    | Description |
-|-----------------------------------------|---|
-| `tableau/GPS_KPIs Player_Analysis.twbx` | Packaged workbook — includes dashboard and data |
+| File                               | Description |
+|------------------------------------|---|
+| `tableau/GPS_Player_Analysis.twbx` | Packaged workbook — includes dashboard and data |
 
 > Requires **Tableau Desktop** or the free **Tableau Public** desktop app to open.
 
